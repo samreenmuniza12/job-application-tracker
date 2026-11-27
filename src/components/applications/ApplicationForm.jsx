@@ -1,5 +1,7 @@
 import { useState } from "react";
 import Button from "../ui/Button";
+import FollowUpFields from "./FollowUpFields";
+import { getFollowUpError } from "../../utils/applicationFollowUp";
 import { isValidApplicationDate } from "../../utils/applicationDate";
 
 const inputClass =
@@ -16,6 +18,8 @@ export default function ApplicationForm({
     application?.appliedDate ?? "",
   );
   const [status, setStatus] = useState(application?.status ?? "Applied");
+  const [nextAction, setNextAction] = useState(application?.nextAction ?? "");
+  const [followUpDate, setFollowUpDate] = useState(application?.followUpDate ?? "");
   const [formError, setFormError] = useState("");
 
   function handleSubmit(event) {
@@ -32,6 +36,11 @@ export default function ApplicationForm({
       );
       return;
     }
+    const followUpError = getFollowUpError({ nextAction, followUpDate, appliedDate });
+    if (followUpError) {
+      setFormError(followUpError);
+      return;
+    }
     setFormError("");
 
     onSaveApplication({
@@ -39,6 +48,8 @@ export default function ApplicationForm({
       role: role.trim(),
       appliedDate,
       status,
+      nextAction: nextAction.trim(),
+      followUpDate,
     });
 
     if (application) return;
@@ -47,6 +58,8 @@ export default function ApplicationForm({
     setRole("");
     setAppliedDate("");
     setStatus("Applied");
+    setNextAction("");
+    setFollowUpDate("");
   }
 
   return (
@@ -55,7 +68,7 @@ export default function ApplicationForm({
       aria-labelledby="add-application-heading"
       className="mt-5"
     >
-      <p className="text-sm text-slate-600">All fields are required.</p>
+      <p className="text-sm text-slate-600">Company, role, applied date and status are required.</p>
       {formError && (
         <p
           role="alert"
@@ -146,6 +159,9 @@ export default function ApplicationForm({
           </select>
         </div>
       </div>
+      <FollowUpFields nextAction={nextAction} followUpDate={followUpDate} appliedDate={appliedDate}
+        onActionChange={setNextAction} onDateChange={setFollowUpDate}
+        onClear={() => { setNextAction(""); setFollowUpDate(""); setFormError(""); }} inputClass={inputClass} />
       <div className="mt-6">
         <Button type="submit">
           {application ? "Save changes" : "Save application"}
