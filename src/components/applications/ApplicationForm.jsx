@@ -1,16 +1,38 @@
 import { useState } from "react";
 import Button from "../ui/Button";
+import { isValidApplicationDate } from "../../utils/applicationDate";
 
-const inputClass = "mt-2 block min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700";
+const inputClass =
+  "mt-2 block min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700";
 
-export default function ApplicationForm({ onSaveApplication, application = null, onCancel }) {
+export default function ApplicationForm({
+  onSaveApplication,
+  application = null,
+  onCancel,
+}) {
   const [company, setCompany] = useState(application?.company ?? "");
   const [role, setRole] = useState(application?.role ?? "");
-  const [appliedDate, setAppliedDate] = useState(application?.appliedDate ?? "");
+  const [appliedDate, setAppliedDate] = useState(
+    application?.appliedDate ?? "",
+  );
   const [status, setStatus] = useState(application?.status ?? "Applied");
+  const [formError, setFormError] = useState("");
 
   function handleSubmit(event) {
     event.preventDefault();
+
+    if (
+      !company.trim() ||
+      !role.trim() ||
+      !isValidApplicationDate(appliedDate) ||
+      !["Applied", "Interview", "Offer", "Rejected"].includes(status)
+    ) {
+      setFormError(
+        "Enter a company, role, supported status and a real applied date between 1900 and 9999.",
+      );
+      return;
+    }
+    setFormError("");
 
     onSaveApplication({
       company: company.trim(),
@@ -28,44 +50,94 @@ export default function ApplicationForm({ onSaveApplication, application = null,
   }
 
   return (
-    <form onSubmit={handleSubmit} aria-labelledby="add-application-heading" className="mt-5">
+    <form
+      onSubmit={handleSubmit}
+      aria-labelledby="add-application-heading"
+      className="mt-5"
+    >
       <p className="text-sm text-slate-600">All fields are required.</p>
+      {formError && (
+        <p
+          role="alert"
+          className="mt-3 rounded-lg bg-rose-50 p-3 text-sm text-rose-800"
+        >
+          {formError}
+        </p>
+      )}
       <div className="mt-4 grid gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="application-company" className="text-sm font-medium text-slate-900">Company</label>
+          <label
+            htmlFor="application-company"
+            className="text-sm font-medium text-slate-900"
+          >
+            Company
+          </label>
           <input
-            id="application-company" name="company" type="text"
-            value={company} onChange={event => setCompany(event.target.value)}
-            required maxLength={100} pattern=".*\S.*"
+            id="application-company"
+            name="company"
+            type="text"
+            value={company}
+            onChange={(event) => setCompany(event.target.value)}
+            required
+            maxLength={100}
+            pattern=".*\S.*"
             title="Enter a company name, not only spaces."
             className={inputClass}
           />
         </div>
         <div>
-          <label htmlFor="application-role" className="text-sm font-medium text-slate-900">Role</label>
+          <label
+            htmlFor="application-role"
+            className="text-sm font-medium text-slate-900"
+          >
+            Role
+          </label>
           <input
-            id="application-role" name="role" type="text"
-            value={role} onChange={event => setRole(event.target.value)}
-            required maxLength={120} pattern=".*\S.*"
+            id="application-role"
+            name="role"
+            type="text"
+            value={role}
+            onChange={(event) => setRole(event.target.value)}
+            required
+            maxLength={120}
+            pattern=".*\S.*"
             title="Enter a role, not only spaces."
             className={inputClass}
           />
         </div>
         <div>
-          <label htmlFor="application-date" className="text-sm font-medium text-slate-900">Applied date</label>
+          <label
+            htmlFor="application-date"
+            className="text-sm font-medium text-slate-900"
+          >
+            Applied date
+          </label>
           <input
-            id="application-date" name="appliedDate" type="date"
-            value={appliedDate} onChange={event => setAppliedDate(event.target.value)}
-            required min="1900-01-01" max="9999-12-31"
+            id="application-date"
+            name="appliedDate"
+            type="date"
+            value={appliedDate}
+            onChange={(event) => setAppliedDate(event.target.value)}
+            required
+            min="1900-01-01"
+            max="9999-12-31"
             className={inputClass}
           />
         </div>
         <div>
-          <label htmlFor="application-status" className="text-sm font-medium text-slate-900">Status</label>
+          <label
+            htmlFor="application-status"
+            className="text-sm font-medium text-slate-900"
+          >
+            Status
+          </label>
           <select
-            id="application-status" name="status"
-            value={status} onChange={event => setStatus(event.target.value)}
-            required className={inputClass}
+            id="application-status"
+            name="status"
+            value={status}
+            onChange={(event) => setStatus(event.target.value)}
+            required
+            className={inputClass}
           >
             <option value="Applied">Applied</option>
             <option value="Interview">Interview</option>

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it } from "vitest";
 import DashboardPage from "./DashboardPage";
@@ -32,8 +32,9 @@ const applications = [
 ];
 
 function visibleRoles() {
-  return screen.queryAllByRole("heading", { level: 3 })
-    .map(heading => heading.textContent);
+  return screen
+    .queryAllByRole("article")
+    .map((card) => within(card).getByRole("heading", { level: 3 }).textContent);
 }
 
 it("searches company and role, combines status filtering, and recovers from no matches", async () => {
@@ -51,19 +52,14 @@ it("searches company and role, combines status filtering, and recovers from no m
 
   await user.clear(search);
   await user.type(search, "developer");
-  expect(visibleRoles()).toEqual([
-    "React Developer",
-    "Frontend Developer",
-  ]);
+  expect(visibleRoles()).toEqual(["React Developer", "Frontend Developer"]);
 
   await user.selectOptions(filter, "Interview");
   expect(visibleRoles()).toEqual(["React Developer"]);
 
   await user.selectOptions(filter, "Offer");
   expect(visibleRoles()).toEqual([]);
-  expect(
-    screen.getByText(/No matching applications/)
-  ).toBeInTheDocument();
+  expect(screen.getByText(/No matching applications/)).toBeInTheDocument();
 
   await user.clear(search);
   expect(visibleRoles()).toEqual(["UI Engineer"]);

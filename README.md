@@ -19,6 +19,12 @@ A responsive job application tracker built with React and JavaScript.
 - Preserve an empty personal list after deleting the last entry
 - Display storage error messages when loading or saving fails
 - Responsive layout, labelled inputs, focus styles, and skip navigation
+- Compact desktop application rows and a stacked mobile layout
+- Focused workspace navigation and readable status accents
+- Search toolbar above results, live result counts, and clear-filter actions
+- Summary counts for total applications, in-progress applications, interviews, and offers
+- Calendar-date validation and defensive date rendering
+- Recovery screen for invalid saved data, with a backup download before an explicitly confirmed reset
 
 ## Demo and personal entries
 
@@ -62,7 +68,7 @@ Preview the production build:
     npm.cmd run build
     npm.cmd run preview
 
-All 15 automated tests pass. They cover:
+All 45 automated tests pass. They cover:
 - Storage round trips, missing data, and saved empty lists
 - Malformed JSON, invalid record structures, and unsupported statuses
 - Storage read and write failures
@@ -81,7 +87,10 @@ Applications are stored in localStorage for the current browser and site origin.
 There is no backend, authentication, or cross-device synchronization.
 Clearing site data removes saved applications.
 When saving fails, changes may be lost on refresh.
-Storage validation checks record structure and supported statuses.
+Storage validation checks record structure, nonempty identity fields, unique IDs, supported statuses, and valid calendar dates between 1900 and 9999.
+Invalid saved data is preserved until the user explicitly chooses to start a fresh list.
+The recovery screen offers a download of the original saved data; the download is a backup, not an automatic repair or import.
+Stored values are also validated before writing.
 It does not comprehensively validate every stored field value.
 Form validation is separate from storage validation.
 
@@ -109,6 +118,8 @@ Use Create a merge commit.
 Built module by module with AI-assisted guidance and code review.
 
 ## Screenshots
+
+These screenshots show the earlier layout. Refresh them after reviewing the workspace redesign.
 
 ### Desktop
 

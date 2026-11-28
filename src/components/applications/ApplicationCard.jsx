@@ -1,45 +1,70 @@
 import StatusBadge from "../ui/StatusBadge";
-
-const dateFormatter = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
-});
+import {
+  formatApplicationDate,
+  isValidApplicationDate,
+} from "../../utils/applicationDate";
 
 export default function ApplicationCard({ application, onDelete, onEdit }) {
   const { company, role, appliedDate, status } = application;
-  const formattedDate = dateFormatter.format(new Date(`${appliedDate}T00:00:00Z`));
-
+  const tone =
+    [...company].reduce(
+      (total, character) => total + character.charCodeAt(0),
+      0,
+    ) % 4;
   return (
-    <article className="h-full rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <p className="break-words text-sm font-medium text-slate-600">{company}</p>
-      <h3 className="mt-2 break-words text-lg font-semibold text-slate-900">{role}</h3>
-      <div className="mt-4"><StatusBadge status={status} /></div>
-      <p className="mt-4 text-sm text-slate-600">
-        Applied on <time dateTime={appliedDate}>{formattedDate}</time>
+    <article className="rt-application-row">
+      <div className="rt-position-cell">
+        <span
+          className={`rt-company-mark rt-company-tone-${tone}`}
+          aria-hidden="true"
+        >
+          {company.slice(0, 1).toUpperCase()}
+        </span>
+        <h3>{role}</h3>
+      </div>
+      <p className="rt-company-cell">
+        <span className="rt-mobile-label">Company</span>
+        {company}
       </p>
-      {onEdit && (
-        <div className="mt-5">
+      <div className="rt-status-cell">
+        <span className="rt-mobile-label">Status</span>
+        <StatusBadge status={status} />
+      </div>
+      <p className="rt-date-cell">
+        <span className="rt-mobile-label">Applied</span>
+        {isValidApplicationDate(appliedDate) ? (
+          <time dateTime={appliedDate}>
+            {formatApplicationDate(appliedDate)}
+          </time>
+        ) : (
+          <span>Date unavailable</span>
+        )}
+      </p>
+      <div className="rt-actions-cell">
+        {onEdit && (
           <button
             type="button"
             onClick={() => onEdit(application)}
             aria-label={`Edit ${role} at ${company}`}
-            className="min-h-11 rounded-lg border border-indigo-300 px-4 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700"
+            className="rt-row-edit"
           >
-            Edit
+            Edit <span aria-hidden="true">↗</span>
           </button>
-        </div>
-      )}
-      {onDelete && (
-        <div className="mt-5">
+        )}
+        {onDelete && (
           <button
             type="button"
             onClick={() => onDelete(application)}
             aria-label={`Delete ${role} at ${company}`}
-            className="min-h-11 rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+            className="rt-row-delete"
           >
             Delete
           </button>
-        </div>
-      )}
+        )}
+        {!onEdit && !onDelete && (
+          <span className="rt-example-label">Example</span>
+        )}
+      </div>
     </article>
   );
 }

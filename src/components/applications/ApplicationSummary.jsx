@@ -1,24 +1,54 @@
-const statuses = ["Applied", "Interview", "Offer", "Rejected"];
-
 export default function ApplicationSummary({ applications }) {
+  const count = (status) =>
+    applications.filter((application) => application.status === status).length;
   const summary = [
-    { label: "Total", count: applications.length },
-    ...statuses.map((status) => ({
-      label: status,
-      count: applications.filter((application) => application.status === status).length,
-    })),
+    {
+      label: "Applications",
+      count: applications.length,
+      note: "Across every status",
+      tone: "total",
+      icon: "↗",
+    },
+    {
+      label: "In progress",
+      count: count("Applied") + count("Interview"),
+      note: "Applied or interviewing",
+      tone: "progress",
+      icon: "◷",
+    },
+    {
+      label: "Interviews",
+      count: count("Interview"),
+      note: "At the interview stage",
+      tone: "interview",
+      icon: "◎",
+    },
+    {
+      label: "Offers",
+      count: count("Offer"),
+      note: "Opportunities to consider",
+      tone: "offer",
+      icon: "✓",
+    },
   ];
-
   return (
-    <section aria-labelledby="summary-heading" className="mt-8">
-      <h2 id="summary-heading" className="text-lg font-semibold text-slate-900">
+    <section aria-labelledby="summary-heading" className="rt-summary-section">
+      <h2 id="summary-heading" className="sr-only">
         Application summary
       </h2>
-      <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {summary.map(({ label, count }) => (
-          <div key={label} className="rounded-xl border border-slate-200 bg-white p-4">
-            <dt className="text-sm font-medium text-slate-600">{label}</dt>
-            <dd className="mt-2 text-2xl font-bold text-slate-900">{count}</dd>
+      <dl className="rt-summary-grid">
+        {summary.map((item) => (
+          <div key={item.label} className={`rt-stat rt-stat-${item.tone}`}>
+            <dt className="rt-stat-label">
+              {item.label}
+              <span aria-hidden="true" className="rt-stat-icon">
+                {item.icon}
+              </span>
+            </dt>
+            <dd>
+              <span className="rt-stat-value">{item.count}</span>
+              <span className="rt-stat-note">{item.note}</span>
+            </dd>
           </div>
         ))}
       </dl>
