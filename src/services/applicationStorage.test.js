@@ -40,11 +40,15 @@ describe("application storage", () => {
     ["a null record", [null]],
     ["missing fields", [{ id: "test-1" }]],
     ["an unsupported status", [{ ...application, status: "Unknown" }]],
+    ["an invalid date", [{ ...application, appliedDate: "invalid-date" }]],
+    ["an impossible date", [{ ...application, appliedDate: "2026-02-30" }]],
+    ["blank company", [{ ...application, company: "   " }]],
+    ["duplicate IDs", [application, application]],
   ])("rejects %s", (_description, value) => {
     localStorage.setItem(key, JSON.stringify(value));
 
     expect(() => loadApplications()).toThrow(
-      "Saved applications contain invalid data."
+      "Saved applications contain invalid data.",
     );
   });
 
@@ -54,6 +58,14 @@ describe("application storage", () => {
     });
 
     expect(() => loadApplications()).toThrow("Storage blocked");
+  });
+
+  it("rejects invalid data before overwriting saved applications", () => {
+    saveApplications([application]);
+    expect(() =>
+      saveApplications([{ ...application, appliedDate: "bad" }]),
+    ).toThrow();
+    expect(loadApplications()).toEqual([application]);
   });
 
   it("reports a storage write failure to the caller", () => {
