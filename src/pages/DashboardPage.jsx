@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import useLocalToday from "../hooks/useLocalToday";
 import ApplicationForm from "../components/applications/ApplicationForm";
 import WorkspaceShell from "../components/layout/WorkspaceShell";
 import "../workspace.css";
@@ -27,6 +28,7 @@ function getInitialStorage() {
 }
 
 export default function DashboardPage() {
+  const today = useLocalToday();
   const [initialStorage] = useState(getInitialStorage);
   const [userApplications, setUserApplications] = useState(
     initialStorage.applications ?? [],
@@ -203,7 +205,7 @@ export default function DashboardPage() {
             {editingApplication ? "Edit application" : "Add an application"}
           </h2>
           <p>
-            Company, role, date, status. Everything you need to stay on track.
+            Record the opportunity and plan your next step.
           </p>
           <ApplicationForm
             key={editingApplication?.id ?? "new"}
@@ -271,6 +273,7 @@ export default function DashboardPage() {
               ) : (
                 <ApplicationList
                   applications={visibleApplications}
+                  today={today}
                   onDelete={isDemo ? undefined : handleDeleteApplication}
                   onEdit={isDemo ? undefined : handleEditApplication}
                 />

@@ -76,3 +76,21 @@ describe("application storage", () => {
     expect(() => saveApplications([application])).toThrow("Storage full");
   });
 });
+
+it("round-trips optional follow-ups and accepts legacy records together", () => {
+  const planned = { ...application, id: "planned", nextAction: "Email recruiter", followUpDate: "2026-12-01" };
+  saveApplications([application, planned]);
+  expect(loadApplications()).toEqual([application, planned]);
+});
+
+it.each([
+  { nextAction: 3 },
+  { nextAction: "x".repeat(161) },
+  { nextAction: "Call", followUpDate: "2026-02-30" },
+  { followUpDate: "2026-12-01" },
+  { nextAction: "Call", followUpDate: "2026-10-01" },
+])("rejects invalid follow-up fields without overwriting a valid list %#", fields => {
+  saveApplications([application]);
+  expect(() => saveApplications([{ ...application, ...fields }])).toThrow();
+  expect(loadApplications()).toEqual([application]);
+});

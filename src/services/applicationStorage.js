@@ -1,5 +1,7 @@
 import { isValidApplicationDate } from "../utils/applicationDate";
 
+import { getFollowUpError } from "../utils/applicationFollowUp";
+
 const STORAGE_KEY = "job-tracker-applications";
 
 const VALID_STATUSES = ["Applied", "Interview", "Offer", "Rejected"];
@@ -17,7 +19,8 @@ function isValidApplication(application) {
     typeof application.role === "string" &&
     application.role.trim() !== "" &&
     isValidApplicationDate(application.appliedDate) &&
-    VALID_STATUSES.includes(application.status)
+    VALID_STATUSES.includes(application.status) &&
+    getFollowUpError(application) === ""
   );
 }
 
