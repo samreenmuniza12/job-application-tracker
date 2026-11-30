@@ -9,6 +9,9 @@ A responsive job application tracker built with React and JavaScript.
 ## Features
 
 - Add applications with company, role, applied date, and status
+- Plan an optional next action and follow-up date
+- See Overdue, Due today, or Upcoming follow-up labels using the browser's local date
+- Edit, reschedule or clear follow-ups; legacy saved records remain compatible
 - Edit applications with prefilled fields and cancel unsaved edits
 - Confirm or cancel deletion
 - Search by company or role, ignoring case and surrounding spaces
@@ -35,6 +38,14 @@ Personal applications persist in this browser when storage is available.
 Deleting every personal application preserves an empty list across refreshes.
 Closing and reopening the add form preserves an unfinished add draft.
 Saving edits preserves the application's ID; cancelling discards unsaved edits.
+
+## Follow-up planning
+
+Next action and follow-up date are optional. A date requires a nonblank action and cannot be earlier than the applied date. An action can be saved without a date. To finish a step, edit the application, use Clear follow-up, then Save changes; this removes the reminder rather than keeping a completion history.
+
+Follow-up labels update at local midnight and when the browser tab becomes active. They are on-screen indicators only: there are no emails, push notifications, or background reminders when the app is closed. Dates may be in the past so existing overdue tasks can be recorded. Follow-ups are shown for any application status when explicitly set.
+
+Existing records without these optional fields still load. New fields are validated before loading and saving; malformed saved follow-ups use the existing data recovery flow without overwriting the original data.
 
 ## Stack
 
@@ -68,7 +79,7 @@ Preview the production build:
     npm.cmd run build
     npm.cmd run preview
 
-All 45 automated tests pass. They cover:
+All 73 automated tests pass. They cover:
 - Storage round trips, missing data, and saved empty lists
 - Malformed JSON, invalid record structures, and unsupported statuses
 - Storage read and write failures
@@ -77,6 +88,7 @@ All 45 automated tests pass. They cover:
 - Cancelling and confirming deletion
 - Combined search and status filtering, including no-match recovery
 - Date sorting without modifying stored records
+- Follow-up add/edit/clear flows, local date labels, midnight refresh, validation and legacy storage compatibility
 
 Lint and production build pass.
 Manual keyboard, form validation, and mobile layout checks passed.
@@ -119,12 +131,12 @@ Built module by module with AI-assisted guidance and code review.
 
 ## Screenshots
 
-These screenshots show the earlier layout. Refresh them after reviewing the workspace redesign.
+Desktop and mobile follow-up editing in the local app.
 
 ### Desktop
 
-![RoleTrail desktop dashboard](docs/screenshots/desktop.png)
+![RoleTrail desktop follow-up form](docs/screenshots/desktop.png)
 
 ### Mobile
 
-![RoleTrail mobile dashboard](docs/screenshots/mobile.png)
+![RoleTrail mobile follow-up form](docs/screenshots/mobile.png)

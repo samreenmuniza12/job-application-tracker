@@ -86,7 +86,7 @@ describe("dashboard application management", () => {
     ).not.toBeInTheDocument();
     expect(screen.getAllByRole("article")).toHaveLength(1);
     expect(loadApplications()).toEqual([
-      { ...application, role: "React Developer", status: "Interview" },
+      { ...application, role: "React Developer", status: "Interview", nextAction: "", followUpDate: "" },
     ]);
   });
 

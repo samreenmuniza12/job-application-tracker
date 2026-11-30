@@ -1,7 +1,7 @@
 import ApplicationCard from "./ApplicationCard";
 import EmptyState from "../ui/EmptyState";
 
-export default function ApplicationList({ applications, onDelete, onEdit }) {
+export default function ApplicationList({ applications, onDelete, onEdit, today }) {
   if (applications.length === 0)
     return (
       <EmptyState
@@ -23,6 +23,7 @@ export default function ApplicationList({ applications, onDelete, onEdit }) {
           <li key={application.id}>
             <ApplicationCard
               application={application}
+              today={today}
               onDelete={onDelete}
               onEdit={onEdit}
             />

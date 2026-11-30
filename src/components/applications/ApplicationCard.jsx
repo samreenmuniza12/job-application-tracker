@@ -1,10 +1,11 @@
+import ApplicationFollowUp from "./ApplicationFollowUp";
 import StatusBadge from "../ui/StatusBadge";
 import {
   formatApplicationDate,
   isValidApplicationDate,
 } from "../../utils/applicationDate";
 
-export default function ApplicationCard({ application, onDelete, onEdit }) {
+export default function ApplicationCard({ application, onDelete, onEdit, today }) {
   const { company, role, appliedDate, status } = application;
   const tone =
     [...company].reduce(
@@ -65,6 +66,7 @@ export default function ApplicationCard({ application, onDelete, onEdit }) {
           <span className="rt-example-label">Example</span>
         )}
       </div>
+      <ApplicationFollowUp nextAction={application.nextAction} followUpDate={application.followUpDate} today={today} />
     </article>
   );
 }
